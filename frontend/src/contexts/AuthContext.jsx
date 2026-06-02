@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { authAPI } from '../services/api'
+import { clearCache } from '../services/cache'
 
 const AuthContext = createContext(null)
 
@@ -37,6 +38,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('token', data.data.token)
     localStorage.setItem('user', JSON.stringify(data.data.user))
     setUser(data.data.user)
+    clearCache()
     return data.data.user
   }, [])
 
@@ -45,6 +47,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('token', data.data.token)
     localStorage.setItem('user', JSON.stringify(data.data.user))
     setUser(data.data.user)
+    clearCache()
     return data.data.user
   }, [])
 
@@ -52,6 +55,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
+    clearCache()
   }, [])
 
   return (

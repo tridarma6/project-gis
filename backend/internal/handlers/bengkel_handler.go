@@ -136,13 +136,21 @@ func (h *BengkelHandler) List(c *gin.Context) {
 	sortBy := c.Query("sort_by")
 	sortDir := c.Query("sort_dir")
 
-	fmt.Printf("[BengkelHandler.List] params: page=%d limit=%d search=%q categoryID=%q regionID=%d provinceID=%d cityID=%d kecamatan=%q\n", page, limit, search, categoryID, regionID, provinceID, cityID, kecamatan)
+	userID := uint(0)
+	roleVal, exists := c.Get("role")
+	if exists {
+		if userRole, ok := roleVal.(models.UserRole); ok && userRole == models.RoleOwner {
+			userID = c.GetUint("user_id")
+		}
+	}
+
+	fmt.Printf("[BengkelHandler.List] params: page=%d limit=%d search=%q categoryID=%q regionID=%d provinceID=%d cityID=%d kecamatan=%q userID=%d\n", page, limit, search, categoryID, regionID, provinceID, cityID, kecamatan, userID)
 
 	if limit > 50 {
 		limit = 50
 	}
 
-	result, err := h.svc.List(page, limit, search, categoryID, kecamatan, regionID, provinceID, cityID, sortBy, sortDir)
+	result, err := h.svc.List(page, limit, search, categoryID, kecamatan, regionID, provinceID, cityID, sortBy, sortDir, userID)
 	if err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Gagal memuat data bengkel")
 		return

@@ -109,8 +109,8 @@ func (s *BengkelService) Delete(id uint, role models.UserRole, userID uint) erro
 	return s.bengkelRepo.Delete(id)
 }
 
-func (s *BengkelService) List(page, limit int, search, categoryID, kecamatan string, regionID, provinceID, cityID uint, sortBy, sortDir string) (*dto.PaginatedResponse, error) {
-	bengkels, total, err := s.bengkelRepo.FindAll(page, limit, search, categoryID, kecamatan, regionID, provinceID, cityID, sortBy, sortDir)
+func (s *BengkelService) List(page, limit int, search, categoryID, kecamatan string, regionID, provinceID, cityID uint, sortBy, sortDir string, userID uint) (*dto.PaginatedResponse, error) {
+	bengkels, total, err := s.bengkelRepo.FindAll(page, limit, search, categoryID, kecamatan, regionID, provinceID, cityID, sortBy, sortDir, userID)
 	if err != nil {
 		return nil, err
 	}

@@ -69,7 +69,7 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		api.GET("/regions/:id/districts", regionHandler.GetDistricts)
 		api.GET("/regions/:id/chain", regionHandler.GetParentChain)
 
-		api.GET("/bengkel", bengkelHandler.List)
+		api.GET("/bengkel", middleware.OptionalAuthMiddleware(cfg), bengkelHandler.List)
 		api.GET("/bengkel/nearby", bengkelHandler.FindNearby)
 		api.GET("/bengkel/:id", bengkelHandler.GetByID)
 		api.GET("/bengkel/:id/reviews", reviewHandler.GetByBengkelID)

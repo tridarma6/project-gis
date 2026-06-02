@@ -89,7 +89,7 @@ func (s *AdminService) GetRecentReviews(limit int) ([]models.Review, error) {
 }
 
 func (s *AdminService) GetAllBengkel(page, limit int, search string) (*dto.PaginatedResponse, error) {
-	bengkels, total, err := s.bengkelRepo.FindAll(page, limit, search, "", "", 0, 0, 0, "created_at", "DESC")
+	bengkels, total, err := s.bengkelRepo.FindAll(page, limit, search, "", "", 0, 0, 0, "created_at", "DESC", 0)
 	if err != nil {
 		return nil, err
 	}

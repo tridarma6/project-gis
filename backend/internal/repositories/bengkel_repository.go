@@ -38,7 +38,7 @@ func (r *BengkelRepository) Delete(id uint) error {
 	return r.db.Delete(&models.Bengkel{}, id).Error
 }
 
-func (r *BengkelRepository) applyFilters(tx *gorm.DB, search, categoryID, kecamatan string, regionID, provinceID, cityID uint) *gorm.DB {
+func (r *BengkelRepository) applyFilters(tx *gorm.DB, search, categoryID, kecamatan string, regionID, provinceID, cityID uint, userID uint) *gorm.DB {
 	if search != "" {
 		tx = tx.Where("bengkels.name ILIKE ?", "%"+search+"%")
 	}
@@ -69,15 +69,18 @@ func (r *BengkelRepository) applyFilters(tx *gorm.DB, search, categoryID, kecama
 	if provinceID != 0 {
 		tx = tx.Where("bengkels.region_id IN (SELECT r.id FROM regions r WHERE r.type = 'district' AND r.parent_id IN (SELECT c.id FROM regions c WHERE c.type = 'city' AND c.parent_id = ?))", provinceID)
 	}
+	if userID != 0 {
+		tx = tx.Where("bengkels.user_id = ?", userID)
+	}
 	return tx
 }
 
-func (r *BengkelRepository) FindAll(page, limit int, search, categoryID, kecamatan string, regionID, provinceID, cityID uint, sortBy, sortDir string) ([]models.Bengkel, int64, error) {
+func (r *BengkelRepository) FindAll(page, limit int, search, categoryID, kecamatan string, regionID, provinceID, cityID uint, sortBy, sortDir string, userID uint) ([]models.Bengkel, int64, error) {
 	var bengkels []models.Bengkel
 	var total int64
 
 	baseQuery := r.db.Model(&models.Bengkel{})
-	baseQuery = r.applyFilters(baseQuery, search, categoryID, kecamatan, regionID, provinceID, cityID)
+	baseQuery = r.applyFilters(baseQuery, search, categoryID, kecamatan, regionID, provinceID, cityID, userID)
 	baseQuery.Count(&total)
 
 	if sortBy == "" {
@@ -89,7 +92,7 @@ func (r *BengkelRepository) FindAll(page, limit int, search, categoryID, kecamat
 	orderClause := "bengkels." + sortBy + " " + sortDir
 
 	offset := (page - 1) * limit
-	err := r.applyFilters(r.db.Model(&models.Bengkel{}), search, categoryID, kecamatan, regionID, provinceID, cityID).
+	err := r.applyFilters(r.db.Model(&models.Bengkel{}), search, categoryID, kecamatan, regionID, provinceID, cityID, userID).
 		Preload("Category.Parent").Preload("User").Preload("Region").
 		Offset(offset).Limit(limit).Order(orderClause).Find(&bengkels).Error
 
