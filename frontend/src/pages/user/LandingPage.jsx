@@ -78,7 +78,7 @@ export default function LandingPage() {
         onGetLocation={handleGetLocation}
         locationLoading={locationLoading}
       />
-      <MapSection bengkels={bengkels || []} center={[-6.9175, 107.6191]} onMapReady={handleMapReady} onMarkerClick={handleMarkerClick} />
+      <MapSection bengkels={bengkels || []} center={[-6.9175, 107.6191]} userLocation={geoLocation} onMapReady={handleMapReady} onMarkerClick={handleMarkerClick} />
       <BengkelGrid
         bengkels={topBengkels}
         loading={loading}
