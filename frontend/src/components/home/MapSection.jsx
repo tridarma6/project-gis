@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { Navigation, Maximize2 } from 'lucide-react'
 import MapView from '../map/MapView'
 import Card from '../ui/Card'
 
 export default function MapSection({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, onMapReady, onMarkerClick, userLocation = null }) {
+  const [routeDestination, setRouteDestination] = useState(null)
+
+  const handleRouteClick = useCallback((bengkel) => {
+    setRouteDestination(bengkel)
+  }, [])
+
+  const handleMapClick = useCallback(() => {
+    setRouteDestination(null)
+  }, [])
   const [isSatellite, setIsSatellite] = useState(false)
   return (
     <section className="relative py-20 sm:py-24 lg:py-28 bg-slate-50 dark:bg-slate-950/50">
@@ -40,6 +49,9 @@ export default function MapSection({ bengkels = [], center = [-6.9175, 107.6191]
               showPopup
               isSatellite={isSatellite}
               userLocation={userLocation}
+              routeDestination={routeDestination}
+              onRouteClick={handleRouteClick}
+              onMapClick={handleMapClick}
               onMapReady={onMapReady}
               onMarkerClick={onMarkerClick}
             />

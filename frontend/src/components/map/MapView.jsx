@@ -8,7 +8,7 @@ import { useTheme } from '../../contexts/ThemeContext'
 import { createCategoryIcon, createUserIcon, getMarkerColor, isValidLatLng, LIGHT_TILES, DARK_TILES, SATELLITE_TILES, TILE_ATTR, SATELLITE_ATTR } from '../../utils/map'
 import { mountBengkelPopup } from './BengkelPopup'
 
-function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, onMarkerClick, onMapReady, showPopup = true, isSatellite = false, userLocation = null }) {
+function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, onMarkerClick, onMapReady, showPopup = true, isSatellite = false, userLocation = null, routeDestination = null, onRouteClick, onMapClick }) {
   const { dark } = useTheme()
   const mapRef = useRef(null)
   const mapInstance = useRef(null)
@@ -16,10 +16,18 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
   const clusterGroupRef = useRef(null)
   const readyCalled = useRef(false)
   const userMarkerRef = useRef(null)
+  const routeLineRef = useRef(null)
 
   const handleDetailClick = useCallback((id) => {
     onMarkerClick?.(id)
   }, [onMarkerClick])
+
+  const handleRouteClick = useCallback((bengkel) => {
+    onRouteClick?.(bengkel)
+  }, [onRouteClick])
+
+  const onMapClickRef = useRef(onMapClick)
+  onMapClickRef.current = onMapClick
 
   useEffect(() => {
     if (mapInstance.current) return
@@ -47,6 +55,11 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
     }).addTo(mapInstance.current)
 
     mapInstance.current.on('click', () => {
+      if (routeLineRef.current) {
+        mapInstance.current.removeLayer(routeLineRef.current)
+        routeLineRef.current = null
+      }
+      onMapClickRef.current?.()
     })
 
     if (!readyCalled.current) {
@@ -61,6 +74,7 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
       clusterGroupRef.current = null
       tileLayerRef.current = null
       userMarkerRef.current = null
+      routeLineRef.current = null
     }
   }, [])
 
@@ -92,6 +106,42 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
   }, [userLocation])
 
   useEffect(() => {
+    if (!mapInstance.current) return
+
+    if (routeLineRef.current) {
+      mapInstance.current.removeLayer(routeLineRef.current)
+      routeLineRef.current = null
+    }
+
+    if (!routeDestination || !userLocation) return
+    if (!isValidLatLng(userLocation.lat, userLocation.lng)) return
+    if (!isValidLatLng(routeDestination.latitude, routeDestination.longitude)) return
+
+    const origin = `${userLocation.lng},${userLocation.lat}`
+    const dest = `${routeDestination.longitude},${routeDestination.latitude}`
+    const url = `https://router.project-osrm.org/route/v1/driving/${origin};${dest}?geometries=geojson&overview=full`
+
+    fetch(url)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.routes || !data.routes.length) return
+        const coords = data.routes[0].geometry.coordinates
+        const latlngs = coords.map((c) => [c[1], c[0]])
+
+        routeLineRef.current = L.polyline(latlngs, {
+          color: '#10b981',
+          weight: 5,
+          opacity: 0.85,
+        }).addTo(mapInstance.current)
+
+        mapInstance.current.fitBounds(routeLineRef.current.getBounds(), {
+          padding: [60, 60],
+        })
+      })
+      .catch((err) => console.error('OSRM route error:', err))
+  }, [routeDestination, userLocation])
+
+  useEffect(() => {
     if (!mapInstance.current || !clusterGroupRef.current) return
 
     clusterGroupRef.current.clearLayers()
@@ -107,7 +157,7 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
       const marker = L.marker([lat, lng], { icon })
 
       if (showPopup) {
-        mountBengkelPopup(marker, b, handleDetailClick)
+        mountBengkelPopup(marker, b, handleDetailClick, handleRouteClick)
       }
 
       markers.push(marker)

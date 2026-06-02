@@ -17,6 +17,7 @@ const DEFAULT_ZOOM = 12
 export default function MapPage() {
   const [showFilters, setShowFilters] = useState(false)
   const [nearbyClicked, setNearbyClicked] = useState(false)
+  const [routeDestination, setRouteDestination] = useState(null)
 
   const mapInstanceRef = useRef(null)
 
@@ -101,6 +102,14 @@ export default function MapPage() {
     setUserLocation(null)
   }, [setUserLocation])
 
+  const handleRouteClick = useCallback((bengkel) => {
+    setRouteDestination(bengkel)
+  }, [])
+
+  const handleMapClick = useCallback(() => {
+    setRouteDestination(null)
+  }, [])
+
   const handleRegionChange = useCallback(({ provinceId: p, cityId: c, districtId: d }) => {
     setProvinceId(p)
     setCityId(c)
@@ -131,6 +140,9 @@ export default function MapPage() {
       <MapView
         bengkels={bengkels}
         userLocation={userLocation}
+        routeDestination={routeDestination}
+        onRouteClick={handleRouteClick}
+        onMapClick={handleMapClick}
         onMarkerClick={handleBengkelClick}
         onMapReady={handleMapReady}
       />
