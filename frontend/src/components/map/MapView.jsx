@@ -8,7 +8,7 @@ import { useTheme } from '../../contexts/ThemeContext'
 import { createCategoryIcon, createUserIcon, getMarkerColor, isValidLatLng, LIGHT_TILES, DARK_TILES, SATELLITE_TILES, TILE_ATTR, SATELLITE_ATTR } from '../../utils/map'
 import { mountBengkelPopup } from './BengkelPopup'
 
-function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, onMarkerClick, onMapReady, showPopup = true, isSatellite = false, userLocation = null, selectedBengkel = null, onDirectionClick, onDeselect }) {
+function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, onMarkerClick, onMapReady, showPopup = true, isSatellite = false, userLocation = null }) {
   const { dark } = useTheme()
   const mapRef = useRef(null)
   const mapInstance = useRef(null)
@@ -16,15 +16,10 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
   const clusterGroupRef = useRef(null)
   const readyCalled = useRef(false)
   const userMarkerRef = useRef(null)
-  const routeLineRef = useRef(null)
 
   const handleDetailClick = useCallback((id) => {
     onMarkerClick?.(id)
   }, [onMarkerClick])
-
-  const handleDirectionClick = useCallback((bengkel) => {
-    onDirectionClick?.(bengkel)
-  }, [onDirectionClick])
 
   useEffect(() => {
     if (mapInstance.current) return
@@ -52,7 +47,6 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
     }).addTo(mapInstance.current)
 
     mapInstance.current.on('click', () => {
-      onDeselect?.()
     })
 
     if (!readyCalled.current) {
@@ -67,7 +61,6 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
       clusterGroupRef.current = null
       tileLayerRef.current = null
       userMarkerRef.current = null
-      routeLineRef.current = null
     }
   }, [])
 
@@ -99,24 +92,6 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
   }, [userLocation])
 
   useEffect(() => {
-    if (!mapInstance.current) return
-    if (routeLineRef.current) {
-      mapInstance.current.removeLayer(routeLineRef.current)
-      routeLineRef.current = null
-    }
-    if (userLocation && selectedBengkel) {
-      const bLat = parseFloat(selectedBengkel.latitude)
-      const bLng = parseFloat(selectedBengkel.longitude)
-      if (isValidLatLng(userLocation.lat, userLocation.lng) && isValidLatLng(bLat, bLng)) {
-        routeLineRef.current = L.polyline(
-          [[userLocation.lat, userLocation.lng], [bLat, bLng]],
-          { color: '#3b82f6', weight: 3, opacity: 0.8 }
-        ).addTo(mapInstance.current)
-      }
-    }
-  }, [userLocation, selectedBengkel])
-
-  useEffect(() => {
     if (!mapInstance.current || !clusterGroupRef.current) return
 
     clusterGroupRef.current.clearLayers()
@@ -132,14 +107,14 @@ function MapViewInner({ bengkels = [], center = [-6.9175, 107.6191], zoom = 12, 
       const marker = L.marker([lat, lng], { icon })
 
       if (showPopup) {
-        mountBengkelPopup(marker, b, handleDetailClick, handleDirectionClick)
+        mountBengkelPopup(marker, b, handleDetailClick)
       }
 
       markers.push(marker)
     })
 
     clusterGroupRef.current.addLayers(markers)
-  }, [bengkels, showPopup, handleDetailClick, handleDirectionClick])
+  }, [bengkels, showPopup, handleDetailClick])
 
   return <div ref={mapRef} className="w-full h-full" />
 }

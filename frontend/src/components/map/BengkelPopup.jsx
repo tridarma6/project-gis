@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import { formatStarRating, formatRating, formatDistance } from '../../utils/formatters'
 
-export function mountBengkelPopup(marker, bengkel, onDetailClick, onDirectionClick) {
+export function mountBengkelPopup(marker, bengkel, onDetailClick) {
   const rating = bengkel.rating || bengkel.average_rating || 0
   const address = bengkel.address || bengkel.alamat || bengkel.kecamatan || ''
   const reviewCount = bengkel.total_reviews || bengkel.jumlahReview || 0
@@ -54,20 +54,6 @@ export function mountBengkelPopup(marker, bengkel, onDetailClick, onDirectionCli
     onDetailClick?.(bengkel.id)
   })
   btnRow.appendChild(detailBtn)
-
-  // const dirBtn = createEl('button',
-  //   {
-  //     flex: '1', background: 'transparent', color: '#3b82f6',
-  //     border: '1.5px solid #3b82f6', padding: '8px 12px', borderRadius: '10px',
-  //     fontSize: '12px', fontWeight: '600', cursor: 'pointer'
-  //   },
-  //   'Petunjuk Arah'
-  // )
-  // dirBtn.addEventListener('click', (e) => {
-  //   e.stopPropagation()
-  //   onDirectionClick?.(bengkel)
-  // })
-  // btnRow.appendChild(dirBtn)
 
   container.appendChild(btnRow)
 

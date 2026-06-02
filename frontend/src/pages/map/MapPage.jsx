@@ -9,14 +9,12 @@ import MapView from '../../components/map/MapView'
 import SearchPanel from '../../components/map/SearchPanel'
 import MapLegend from '../../components/map/MapLegend'
 import MapActionButtons from '../../components/map/MapActionButtons'
-import BengkelDetailPanel from '../../components/map/BengkelDetailPanel'
 import SearchSummaryToast from '../../components/map/SearchSummaryToast'
 
 const DEFAULT_CENTER = [-6.9175, 107.6191]
 const DEFAULT_ZOOM = 12
 
 export default function MapPage() {
-  const [selectedBengkel, setSelectedBengkel] = useState(null)
   const [showFilters, setShowFilters] = useState(false)
   const [nearbyClicked, setNearbyClicked] = useState(false)
 
@@ -93,14 +91,6 @@ export default function MapPage() {
     navigate(`/bengkel/${id}`)
   }, [navigate])
 
-  const handleDirectionClick = useCallback((bengkel) => {
-    setSelectedBengkel(bengkel)
-  }, [])
-
-  const handleDeselect = useCallback(() => {
-    setSelectedBengkel(null)
-  }, [])
-
   const handleNearby = useCallback(() => {
     if (!navigator.geolocation || locLoading) return
     setNearbyClicked(true)
@@ -108,7 +98,6 @@ export default function MapPage() {
   }, [locLoading, getLocation])
 
   const handleReset = useCallback(() => {
-    setSelectedBengkel(null)
     setUserLocation(null)
   }, [setUserLocation])
 
@@ -142,9 +131,6 @@ export default function MapPage() {
       <MapView
         bengkels={bengkels}
         userLocation={userLocation}
-        selectedBengkel={selectedBengkel}
-        onDirectionClick={handleDirectionClick}
-        onDeselect={handleDeselect}
         onMarkerClick={handleBengkelClick}
         onMapReady={handleMapReady}
       />
@@ -157,13 +143,6 @@ export default function MapPage() {
 
       {submitted && (
         <SearchSummaryToast searchSummary={searchSummary} />
-      )}
-
-      {selectedBengkel && (
-        <BengkelDetailPanel
-          selectedBengkel={selectedBengkel}
-          onClose={handleDeselect}
-        />
       )}
     </div>
   )
